@@ -18,6 +18,12 @@
 | ORM filtering and relationships | 03 | `cafes/views_public.py`, `cafes/models.py` |
 | annotate/aggregate | 03 | `cafes/views_public.py` |
 | Forms and custom validation | 04 | `cafes/forms_public.py` |
+| Forms and custom validation | 04 | `cafes/forms_student.py` |
+| ORM update and delete | 03 | `cafes/views_student.py` |
+| Class-based views | 06 | `cafes/views_student.py` |
+| Sessions and authentication | 05 | `accounts/mixins.py`, `cafes/views_student.py` |
+| `UserPassesTestMixin` | 06 | `accounts/mixins.py` |
+| CSRF, redirect after POST, messages | 04 | `cafes/views_student.py`, `templates/student/` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |

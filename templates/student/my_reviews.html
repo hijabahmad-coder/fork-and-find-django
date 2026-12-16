@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load cafe_extras %}
+
+{% block title %}My reviews | Fork &amp; Find{% endblock %}
+{% block main_class %}account review-page{% endblock %}
+
+{% block content %}
+<div class="rf-wrap mr-wrap">
+    <div class="rf-intro">
+        <h1>My Reviews</h1>
+        <p>Your campus food experiences, in one place.</p>
+    </div>
+
+    {% if not reviews %}
+        <div class="mr-empty">
+            <h2>You haven't rated anything yet</h2>
+            <p>Try a meal on campus and tell other students what you think.</p>
+            <a class="btn" href="{% url 'search' %}">Find meals</a>
+        </div>
+    {% else %}
+        <div class="mr-list">
+        {% for review in reviews %}
+            <section class="mr-group">
+                <article class="mr-card">
+                    <p class="mr-by">{{ request.user.name }} &middot; You</p>
+                    <p class="mr-meal">{{ review.item.name }} &middot; {{ review.item.cafe.name }}</p>
+                    <p class="mr-stars" aria-label="{{ review.rating }} out of 5 stars">{{ review.rating|stars }}&nbsp;&nbsp;{{ review.rating|floatformat:1 }}</p>
+                    {% if review.comment.strip %}<p class="mr-text">{{ review.comment }}</p>{% endif %}
+                    <p class="mr-date">{{ review.date|date:"j F Y" }}</p>
+                </article>
+                <div class="mr-actions">
+                    <a class="mr-btn" href="{% url 'student_review_form' review.item.item_id %}">Edit Review</a>
+                    <form method="post" action="{% url 'student_review_delete' %}" onsubmit="return confirm('Delete this review?');">{% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ review.item.item_id }}">
+                        <button type="submit" class="mr-btn">Delete</button>
+                    </form>
+                </div>
+            </section>
+        {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
