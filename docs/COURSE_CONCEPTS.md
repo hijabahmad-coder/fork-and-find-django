@@ -4,7 +4,7 @@
 |---|---|---|
 | Models, field options | 03 | `accounts/models.py`, `cafes/models.py` |
 | Migrations | 03 | `*/migrations/` |
-| ORM create/delete, relationships | 03 | `seed_demo.py` |
+| ORM create/delete, relationships | 03 | `seed_demo.py`, `cafes/views_admin.py`, `cafes/views_student.py` |
 | Static files | 02 | `config/settings.py`, `static/` |
 | Media files | 07 | `config/settings.py`, `config/urls.py`, `uploads/` |
 | MVT | 02 | `templates/base.html`, `templates/cafes/home.html`, `cafes/views_public.py` |
@@ -17,13 +17,12 @@
 | migrations | 03 | `*/migrations/` |
 | ORM filtering and relationships | 03 | `cafes/views_public.py`, `cafes/models.py` |
 | annotate/aggregate | 03 | `cafes/views_public.py` |
-| Forms and custom validation | 04 | `cafes/forms_public.py` |
-| Forms and custom validation | 04 | `accounts/forms.py`, `cafes/forms_student.py` |
-| ORM update and delete | 03 | `cafes/views_student.py` |
+| Forms and custom validation | 04 | `cafes/forms_public.py`, `accounts/forms.py`, `cafes/forms_student.py`, `cafes/forms_admin.py` |
+| ORM update and delete | 03 | `cafes/views_student.py`, `cafes/views_admin.py` |
 | Sessions and authentication | 05 | `accounts/views.py`, `accounts/models.py`, `cafes/views_student.py` |
-| Class-based views | 06 | `accounts/views.py`, `cafes/views_student.py` |
+| Class-based views | 06 | `accounts/views.py`, `cafes/views_student.py`, `cafes/views_admin.py` |
 | `UserPassesTestMixin` | 06 | `accounts/mixins.py` |
-| CSRF, redirect after POST, messages | 04 | `config/settings.py`, `accounts/views.py`, `cafes/views_student.py`, `templates/student/` |
+| CSRF, redirect after POST, messages | 04 | `config/settings.py`, `accounts/views.py`, `cafes/views_student.py`, `cafes/views_admin.py`, `templates/student/`, `templates/admin_panel/` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |

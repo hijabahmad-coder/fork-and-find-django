@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Manage cafeterias | Fork &amp; Find{% endblock %}
+
+{% block content %}
+<h1>Manage cafeterias</h1>
+{% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
+
+<table>
+    <thead><tr><th>Name</th><th>Department</th><th>Location</th><th>Owner</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for cafe in cafes %}
+        <tr>
+            <td>{{ cafe.name }}</td>
+            <td>{{ cafe.department }}</td>
+            <td>{{ cafe.location }}</td>
+            <td>
+                <form method="post" class="inline-form">{% csrf_token %}
+                    <input type="hidden" name="action" value="assign">
+                    <input type="hidden" name="cafe_id" value="{{ cafe.cafe_id }}">
+                    <select name="owner_id">
+                        <option value="">(no owner)</option>
+                        {% for owner in owners %}
+                            <option value="{{ owner.user_id }}" {% if cafe.owner_id == owner.user_id %}selected{% endif %}>{{ owner.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" onsubmit="return confirm('Delete this cafeteria, its menu and reviews?');">{% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="cafe_id" value="{{ cafe.cafe_id }}">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Add cafeteria</h2>
+<form method="post" class="card form">{% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <label>Name <input type="text" name="name" value="{{ values.name }}" required maxlength="100"></label>
+    <label>Department <input type="text" name="department" value="{{ values.department }}" required maxlength="100"></label>
+    <label>Location <input type="text" name="location" value="{{ values.location }}" required maxlength="150"></label>
+    <label>Timings <input type="text" name="timings" value="{{ values.timings }}" required maxlength="100"></label>
+    <button type="submit">Add</button>
+</form>
+<p><a href="{% url 'admin_dashboard' %}">Back</a></p>
+{% endblock %}

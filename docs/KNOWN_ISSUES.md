@@ -1,7 +1,8 @@
 # Known issues (copied from PHP, not fixed)
 - Seed `days` use a plain hyphen, dropdown uses an en dash: edit page does not preselect; saving clears days.
 - Item page shows "(1 reviews)".
-- PHP cafeteria edit and admin add allow 150 characters on 100-character columns (name, department, timings).
+- PHP cafeteria edit and admin add allow 150 characters on 100-character columns (name, department, timings). Phase 7 intentionally validates admin-add fields against the schema (100/100/150/100) instead of reproducing the PHP insert failure; the owner-edit mismatch remains.
+- Admin actions may show success for a valid positive ID that matches no row; this preserves PHP's lack of affected-row checks.
 
 ## Database differences from schema.sql (`SHOW CREATE TABLE`, MySQL 8.0.46)
 - Foreign keys have no `ON DELETE` clause; Django does CASCADE / SET NULL in Python.
