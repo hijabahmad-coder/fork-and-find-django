@@ -1,0 +1,23 @@
+# Fork & Find (Django + MySQL)
+Django port of https://github.com/kamer-heap/FORK-and-FIND (commit 9d40c46). Status: Phase 0.
+
+## Setup (Ubuntu / WSL)
+```bash
+sudo apt install python3-venv python3-dev build-essential pkg-config default-libmysqlclient-dev mysql-server
+sudo service mysql start
+sudo mysql
+```
+```sql
+CREATE DATABASE fork_and_find_django CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'fork_django'@'localhost' IDENTIFIED BY 'CHANGE_ME';
+GRANT ALL PRIVILEGES ON fork_and_find_django.* TO 'fork_django'@'localhost';
+GRANT ALL PRIVILEGES ON test_fork_and_find_django.* TO 'fork_django'@'localhost';
+```
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp config/local_settings.example.py config/local_settings.py   # edit it
+python manage.py check
+python manage.py runserver
+```
+Do not run `migrate` until Phase 1 (custom user model comes first).
