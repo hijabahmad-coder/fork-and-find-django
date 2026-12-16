@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load cafe_extras %}
+
+{% block title %}Write a review | Fork &amp; Find{% endblock %}
+{% block main_class %}account review-page{% endblock %}
+
+{% block content %}
+<div class="rf-wrap">
+    <div class="rf-intro">
+        <h1>Share your experience</h1>
+        <p>Help other students find their next favourite meal.</p>
+    </div>
+
+    <form method="post" action="{% url 'student_review_add' %}" class="rf-card">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ item.item_id }}">
+        <div class="rf-meal">
+            {% meal_image item as meal_image_url %}
+            <img class="rf-photo" src="{{ meal_image_url }}" alt="{{ item.name }}">
+            <div class="rf-meal-info">
+                <h2>{{ item.name }}</h2>
+                <p class="rf-cafe">{{ item.cafe.name }}</p>
+                <p class="rf-price">PKR {{ item.price|floatformat:"0g" }}</p>
+            </div>
+        </div>
+
+        <fieldset class="rf-rating">
+            <legend class="acct-label">Your rating</legend>
+            <div class="star-picker">
+                {% for value in star_values %}
+                    <input type="radio" name="rating" id="star{{ value }}" value="{{ value }}"{% if review and review.rating == value %} checked{% endif %} required>
+                    <label for="star{{ value }}"><span class="visually-hidden">{{ value }} star{% if value > 1 %}s{% endif %}</span></label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <p class="acct-hint">Choose a rating from 1 to 5 stars.</p>
+
+        <div class="rf-field">
+            <label class="acct-label" for="comment">Your review</label>
+            <textarea class="rf-textarea" id="comment" name="comment" maxlength="500" placeholder="How was the taste, portion size and value?">{{ form.comment.value|default_if_none:"" }}</textarea>
+        </div>
+        <p class="acct-hint">Up to 500 characters &middot; <span id="rf-count">{{ form.comment.value|default_if_none:""|length }}</span> / 500</p>
+
+        <button type="submit" class="btn rf-submit">{% if review %}Update Review{% else %}Submit Review{% endif %}</button>
+    </form>
+
+    {% if review %}
+    <form method="post" action="{% url 'student_review_delete' %}" class="rf-delete">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ item.item_id }}">
+        <button type="submit">Delete my review</button>
+    </form>
+    {% endif %}
+</div>
+
+<script>
+(function () {
+    var box = document.getElementById('comment'), count = document.getElementById('rf-count');
+    if (!box || !count) return;
+    box.addEventListener('input', function () { count.textContent = box.value.length; });
+})();
+</script>
+{% endblock %}
