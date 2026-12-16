@@ -4,6 +4,8 @@ from django.db.models import Q
 from django.db.models.functions import Now
 from django.utils import timezone
 
+from cafes.validators import validate_image_size
+
 
 class Cafeteria(models.Model):
     cafe_id = models.AutoField(primary_key=True)
@@ -13,7 +15,8 @@ class Cafeteria(models.Model):
     timings = models.CharField(max_length=100)
     days = models.CharField(max_length=30, null=True, blank=True)
     description = models.CharField(max_length=500, null=True, blank=True)
-    image = models.ImageField(max_length=100, upload_to='', null=True, blank=True)
+    image = models.ImageField(max_length=100, upload_to='', null=True, blank=True,
+                              validators=[validate_image_size])
     owner = models.OneToOneField(settings.AUTH_USER_MODEL, models.SET_NULL,
                                  db_column='owner_id', null=True, blank=True)
 
@@ -29,7 +32,8 @@ class MenuItem(models.Model):
     price = models.DecimalField(max_digits=8, decimal_places=2)
     category = models.CharField(max_length=50)
     description = models.CharField(max_length=500, null=True, blank=True)
-    image = models.ImageField(max_length=100, upload_to='', null=True, blank=True)
+    image = models.ImageField(max_length=100, upload_to='', null=True, blank=True,
+                              validators=[validate_image_size])
     available = models.BooleanField(default=True, db_default=True)
 
     class Meta:
