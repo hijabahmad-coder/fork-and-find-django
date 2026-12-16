@@ -38,6 +38,7 @@ DATABASES = {'default': {
     'TEST': {'CHARSET': 'utf8mb4', 'COLLATION': 'utf8mb4_unicode_ci'},
 }}
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+AUTH_USER_MODEL = 'accounts.User'
 TIME_ZONE = 'Asia/Karachi'
 USE_TZ = False  # PHP stores local time
 

@@ -1,5 +1,5 @@
 # Fork & Find (Django + MySQL)
-Django port of https://github.com/kamer-heap/FORK-and-FIND (commit 9d40c46). Status: Phase 0.
+Django port of https://github.com/kamer-heap/FORK-and-FIND (commit 9d40c46). Status: Phase 1.
 
 ## Setup (Ubuntu / WSL)
 ```bash
@@ -20,4 +20,11 @@ cp config/local_settings.example.py config/local_settings.py   # edit it
 python manage.py check
 python manage.py runserver
 ```
-Do not run `migrate` until Phase 1 (custom user model comes first).
+
+## Database and demo data
+
+```bash
+python manage.py migrate
+python manage.py seed_demo   # resets the four tables
+python manage.py test
+```
