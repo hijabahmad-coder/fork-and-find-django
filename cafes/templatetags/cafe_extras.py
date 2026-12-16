@@ -23,3 +23,9 @@ def meal_image(item):
 def cafe_hours(cafe):
     days = (cafe.days or '').strip()
     return days + ' · ' + cafe.timings if days else cafe.timings
+
+
+@register.filter
+def stars(rating):
+    rating = max(0, min(5, int(rating)))
+    return '★' * rating + '☆' * (5 - rating)

@@ -17,6 +17,7 @@
 | migrations | 03 | `*/migrations/` |
 | ORM filtering and relationships | 03 | `cafes/views_public.py`, `cafes/models.py` |
 | annotate/aggregate | 03 | `cafes/views_public.py` |
+| Forms and custom validation | 04 | `cafes/forms_public.py` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |

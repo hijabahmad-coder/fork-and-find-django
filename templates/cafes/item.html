@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load cafe_extras %}
+
+{% block title %}{{ item.name }} | Fork &amp; Find{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% block content %}
+<nav class="crumbs">
+    <a href="{% url 'home' %}">Cafeterias</a> /
+    <a href="{% url 'cafeteria_detail' item.cafe.cafe_id %}">{{ item.cafe.name }}</a> /
+    <span>{{ item.name }}</span>
+</nav>
+
+<article class="item-details">
+    {% meal_image item as meal_image_url %}
+    <img class="cafe-banner" src="{{ meal_image_url }}" alt="{{ item.name }}">
+
+    <h1 class="page-title">{{ item.name }}</h1>
+    <p class="muted">{{ item.category }}</p>
+    <p class="price-row"><strong>PKR {{ item.price|floatformat:"0g" }}</strong></p>
+    <p>
+        Cafeteria:
+        <a href="{% url 'cafeteria_detail' item.cafe.cafe_id %}">{{ item.cafe.name }}</a>
+    </p>
+    <p>{{ item.cafe.department }} &middot; {{ item.cafe.location }}</p>
+    <p>{% if item.available %}Available today{% else %}Sold out today{% endif %}</p>
+    <p>
+        {% if item.avg_rating != None %}
+            &#9733; {{ item.avg_rating|floatformat:1 }} ({{ item.review_count }} reviews)
+        {% else %}
+            No reviews yet
+        {% endif %}
+    </p>
+    {% if is_student %}
+        <a class="tile-link" href="{% url 'student_review_form' item.item_id %}">Write a review &rarr;</a>
+    {% endif %}
+</article>
+
+<section id="reviews">
+    <h2 class="section-title">Reviews for this meal</h2>
+
+    {% if not reviews %}
+        <p class="empty-state">No reviews yet.</p>
+    {% endif %}
+
+    {% for review in reviews %}
+        <article class="review-card">
+            <strong>{{ review.user.name }}</strong>
+            <span class="stars">{{ review.rating|stars }}</span>
+            {% if review.comment.strip %}<p class="review-text">{{ review.comment }}</p>{% endif %}
+            <small class="review-date">{{ review.date|date:"j F Y" }}</small>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

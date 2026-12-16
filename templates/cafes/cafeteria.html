@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load cafe_extras %}
+
+{% block title %}{{ cafe.name }} | Fork &amp; Find{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% block content %}
+<nav class="crumbs"><a href="{% url 'home' %}">Cafeterias</a> / <span>{{ cafe.name }}</span></nav>
+
+{% cafe_image cafe as cafe_image_url %}
+<img class="cafe-banner" src="{{ cafe_image_url }}" alt="{{ cafe.name }}">
+
+<div class="cafe-head">
+    <div>
+        <h1 class="page-title">{{ cafe.name }}</h1>
+        <p class="cafe-place">{{ cafe.department }} &middot; {{ cafe.location }}</p>
+    </div>
+    <div class="hours">
+        <span class="hours-label">Opening hours</span>
+        {% if cafe.days %}<span>{{ cafe.days }}</span>{% endif %}
+        <span>{{ cafe.timings }}</span>
+    </div>
+</div>
+
+<h2 class="section-title">What's on the menu?</h2>
+{% if not items %}<div class="empty-state">This cafeteria has not added a menu yet.</div>{% endif %}
+<div class="tiles two">
+{% for item in items %}
+    <article class="tile">
+        <a class="tile-main" href="{% url 'item_detail' item.item_id %}">
+            <div class="tile-photo">{% meal_image item as meal_image_url %}<img src="{{ meal_image_url }}" alt="{{ item.name }}" loading="lazy"></div>
+            <div class="tile-body">
+                <h3>{{ item.name }}</h3>
+                <p class="muted">{{ item.category }}</p>
+                <p class="price-row"><strong>PKR {{ item.price|floatformat:"0g" }}</strong>
+                    <span>{% if item.avg_rating != None %}&#9733; {{ item.avg_rating|floatformat:1 }} ({{ item.review_count }}){% else %}No reviews yet{% endif %}</span></p>
+                {% if not item.available %}<p class="muted">Sold out today</p>{% endif %}
+            </div>
+        </a>
+        <div class="tile-body tile-actions">
+            {% if is_student %}<a class="tile-link" href="{% url 'student_review_form' item.item_id %}">Write a review &rarr;</a>{% endif %}
+        </div>
+    </article>
+{% endfor %}
+</div>
+
+<div class="section-row" id="reviews">
+    <h2 class="section-title">What students think</h2>
+</div>
+{% if not request.user.is_authenticated %}
+    <p class="page-sub small"><a href="{% url 'login' %}">Log in</a> as a student to share your own experience.</p>
+{% elif is_student %}
+    <p class="page-sub small">Share your own experience: choose &ldquo;Write a review&rdquo; on a meal above.</p>
+{% endif %}
+
+{% if not reviews %}<div class="empty-state">No reviews yet.</div>{% endif %}
+{% for review in reviews %}
+    <article class="review-card">
+        <strong>{{ review.user.name }}</strong>
+        <span class="review-item-name">{{ review.item.name }}</span>
+        <span class="stars" aria-label="{{ review.rating }} out of 5">{{ review.rating|stars }} <b>{{ review.rating|floatformat:1 }}</b></span>
+        {% if review.comment.strip %}<p class="review-text">{{ review.comment }}</p>{% endif %}
+        <small class="review-date">{{ review.date|date:"j F Y" }}</small>
+    </article>
+{% endfor %}
+{% endblock %}

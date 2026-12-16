@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fork &amp; Find</title>
+    <title>{% block title %}Cafeterias | Fork &amp; Find{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,7 @@
         </div>
         <div class="footer-right">
             <nav class="footer-links">
-                <a href="{% url 'home' %}">Cafeterias</a>
+                <a href="{% url 'home' %}#cafeterias">Cafeterias</a>
                 <a href="{% url 'search' %}">Find meals</a>
                 <a href="{% url 'search' %}?max_price=200">Under PKR 200</a>
                 <a href="{% url 'search' %}?min_rating=4">Top rated</a>

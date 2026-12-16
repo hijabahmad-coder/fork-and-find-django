@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}Search meals | Fork &amp; Find{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Find your next meal</h1>
+<p class="page-sub">Explore campus food that fits your taste and budget.</p>
+
+<form method="get" class="filter-form">
+    <div class="field field-search">
+        <input
+            type="text"
+            name="q"
+            value="{{ q }}"
+            placeholder="Search meals by name"
+            maxlength="100"
+            aria-label="Search meals by name"
+        >
+    </div>
+
+    <label class="field">
+        Maximum price (PKR)
+        <input
+            type="number"
+            name="max_price"
+            value="{{ max_price }}"
+            placeholder="Any price"
+            min="0"
+            step="1"
+        >
+    </label>
+
+    <label class="field">
+        Minimum star rating
+        <select name="min_rating">
+            <option value="">All ratings</option>
+            {% for rating in rating_options %}
+                <option value="{{ rating }}" {% if min_rating == rating|stringformat:"s" %}selected{% endif %}>{{ rating }}+ stars</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <button type="submit" class="visually-hidden">Search</button>
+</form>
+
+<p class="result-count">
+    {{ total }} meal{{ total|pluralize }} around campus
+</p>
+
+{% if not results %}
+    <div class="empty-state">No matching meals found.</div>
+{% else %}
+    <div class="tiles three">
+        {% for row in results %}
+            <a class="tile" href="{% url 'item_detail' row.item_id %}">
+                <div class="tile-photo">
+                    {% meal_image row as meal_image_url %}
+                    <img
+                        src="{{ meal_image_url }}"
+                        alt="{{ row.name }}"
+                        loading="lazy"
+                    >
+
+                    {% if not row.available %}
+                        <span class="badge badge-off">Sold out</span>
+                    {% endif %}
+                </div>
+
+                <div class="tile-body">
+                    <h3>{{ row.name }}</h3>
+                    <p class="muted">{{ row.cafe.name }}</p>
+                    <p class="price-row">
+                        <strong>PKR {{ row.price|floatformat:"0g" }}</strong>
+                        <span>
+                            {% if row.avg_rating != None %}
+                                &#9733;
+                                {{ row.avg_rating|floatformat:1 }}
+                                ({{ row.review_count }})
+                            {% else %}
+                                No reviews yet
+                            {% endif %}
+                        </span>
+                    </p>
+                    <span class="tile-link">View Meal &rarr;</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<script>
+document
+    .querySelectorAll('.filter-form select, .filter-form input[type=number]')
+    .forEach(function (element) {
+        element.addEventListener('change', function () {
+            element.form.submit();
+        });
+    });
+</script>
+{% endblock %}
