@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Owner approvals | Fork &amp; Find{% endblock %}
+
+{% block content %}
+<h1>Owner accounts</h1>
+{% if not owners %}<p>No owner accounts yet.</p>{% endif %}
+<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Cafeteria</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for owner in owners %}
+        <tr>
+            <td>{{ owner.name }}</td>
+            <td>{{ owner.email }}</td>
+            <td>{{ owner.cafe_name|default:'not assigned' }}</td>
+            <td>{% if owner.is_approved %}Approved{% else %}<strong>Pending</strong>{% endif %}</td>
+            <td class="actions">
+            {% if not owner.is_approved %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="user_id" value="{{ owner.user_id }}"><input type="hidden" name="action" value="approve"><button type="submit">Approve</button></form>
+                <form method="post" onsubmit="return confirm('Remove this request?');">{% csrf_token %}<input type="hidden" name="user_id" value="{{ owner.user_id }}"><input type="hidden" name="action" value="reject"><button type="submit" class="danger">Reject</button></form>
+            {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<p><a href="{% url 'admin_dashboard' %}">Back</a></p>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard | Fork &amp; Find{% endblock %}
+
+{% block content %}
+<h1>Admin dashboard</h1>
+<div class="grid">
+    <div class="card"><h2>{{ pending_owners }}</h2><p>Owners waiting for approval</p><a class="btn" href="{% url 'admin_owners' %}">Review owners</a></div>
+    <div class="card"><h2>{{ cafes }}</h2><p>Cafeterias</p><a class="btn" href="{% url 'admin_cafeterias' %}">Manage cafeterias</a></div>
+    <div class="card"><h2>{{ reviews }}</h2><p>Reviews ({{ items }} menu items)</p><a class="btn" href="{% url 'admin_reviews' %}">Moderate reviews</a></div>
+</div>
+{% endblock %}

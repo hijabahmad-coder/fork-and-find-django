@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Moderate reviews | Fork &amp; Find{% endblock %}
+
+{% block content %}
+<h1>Moderate reviews</h1>
+{% if not reviews %}<p>No reviews yet.</p>{% endif %}
+{% for review in reviews %}
+    <blockquote>
+        <strong>{{ review.item.name }}</strong> @ {{ review.item.cafe.name }} - {{ review.rating }}/5
+        by {{ review.user.name }} <small>{{ review.date|date:"Y-m-d H:i:s" }}</small><br>
+        {{ review.comment }}
+        <form method="post" onsubmit="return confirm('Delete this review?');">{% csrf_token %}
+            <input type="hidden" name="review_id" value="{{ review.review_id }}">
+            <button type="submit" class="danger">Delete</button>
+        </form>
+    </blockquote>
+{% endfor %}
+<p><a href="{% url 'admin_dashboard' %}">Back</a></p>
+{% endblock %}

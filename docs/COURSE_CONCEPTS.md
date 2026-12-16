@@ -4,7 +4,7 @@
 |---|---|---|
 | Models, field options | 03 | `accounts/models.py`, `cafes/models.py` |
 | Migrations | 03 | `*/migrations/` |
-| ORM create/delete, relationships | 03 | `seed_demo.py` |
+| ORM create/delete, relationships | 03 | `seed_demo.py`, `cafes/views_admin.py` |
 | Static files | 02 | `config/settings.py`, `static/` |
 | Media files | 07 | `config/settings.py`, `config/urls.py`, `uploads/` |
 | MVT | 02 | `templates/base.html`, `templates/cafes/home.html`, `cafes/views_public.py` |
@@ -20,9 +20,10 @@
 | Forms and custom validation | 04 | `cafes/forms_public.py` |
 | Forms and custom validation | 04 | `accounts/forms.py` |
 | Sessions and authentication | 05 | `accounts/views.py`, `accounts/models.py` |
-| Class-based views | 06 | `accounts/views.py` |
+| Class-based views | 06 | `accounts/views.py`, `cafes/views_admin.py` |
 | `UserPassesTestMixin` | 06 | `accounts/mixins.py` |
-| CSRF, redirect after POST, messages | 06 | `config/settings.py`, `accounts/views.py` |
+| CSRF, redirect after POST, messages | 06 | `config/settings.py`, `accounts/views.py`, `cafes/views_admin.py` |
+| Forms and custom validation | 04 | `cafes/forms_admin.py` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |
