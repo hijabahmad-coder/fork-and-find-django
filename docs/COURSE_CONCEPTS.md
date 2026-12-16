@@ -18,6 +18,11 @@
 | ORM filtering and relationships | 03 | `cafes/views_public.py`, `cafes/models.py` |
 | annotate/aggregate | 03 | `cafes/views_public.py` |
 | Forms and custom validation | 04 | `cafes/forms_public.py` |
+| Forms and custom validation | 04 | `accounts/forms.py` |
+| Sessions and authentication | 05 | `accounts/views.py`, `accounts/models.py` |
+| Class-based views | 06 | `accounts/views.py` |
+| `UserPassesTestMixin` | 06 | `accounts/mixins.py` |
+| CSRF, redirect after POST, messages | 06 | `config/settings.py`, `accounts/views.py` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |
@@ -32,3 +37,4 @@
 | Automated tests | Checks dobara chalane ke liye | `TestCase` alag test database banata hai.<br>Asal data safe rehta hai. |
 | Custom template tags | PHP helpers ko templates mein reuse karna | `cafe_extras.py` uploaded/default image aur hours banata hai.<br>Template HTML ko Django safely render karta hai. |
 | Media and file URLs | Browser ko uploads dene ke liye | `/uploads/` `MEDIA_ROOT` se map hota hai.<br>Phase 6 mein upload validation add hogi. |
+| `CSRF_FAILURE_VIEW` | PHP ka exact CSRF error dena | Django ki default error screen replace hoti hai.<br>POST token na ho to PHP jaisa 403 milta hai. |

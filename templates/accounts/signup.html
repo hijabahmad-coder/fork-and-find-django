@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign up | Fork &amp; Find{% endblock %}
+{% block main_class %}account account-signup{% endblock %}
+
+{% block content %}
+<div class="account-grid">
+    <section class="welcome">
+        <h1>Join FORK &amp; FIND</h1>
+        <p class="welcome-sub">Discover campus meals and share your food experiences.</p>
+        <img class="welcome-photo" src="{% static 'img/meal-wrap.png' %}" alt="Grilled chicken wrap with fries on a plate">
+    </section>
+
+    <form method="post" class="form-card">{% csrf_token %}
+        <h2>Create your account</h2>
+        {% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
+        <label class="acct-field">
+            <span class="acct-label">Full name</span>
+            <input class="acct-input" type="text" name="name" value="{{ name }}" placeholder="Your full name" required maxlength="100" autocomplete="name">
+        </label>
+        <label class="acct-field">
+            <span class="acct-label">Email address</span>
+            <input class="acct-input" type="email" name="email" value="{{ email }}" placeholder="you@university.edu" required maxlength="150" autocomplete="email">
+        </label>
+        <div class="acct-field">
+            <label class="acct-label" for="password">Password</label>
+            <div class="acct-input-wrap">
+                <input id="password" type="password" name="password" placeholder="Enter password" required minlength="8" autocomplete="new-password">
+                <button type="button" class="pw-toggle" hidden>Show</button>
+            </div>
+        </div>
+        <p class="acct-hint">Use at least 8 characters.</p>
+        <div class="acct-field">
+            <label class="acct-label" for="confirm_password">Confirm password</label>
+            <div class="acct-input-wrap">
+                <input id="confirm_password" type="password" name="confirm_password" placeholder="Re-enter password" required minlength="8" autocomplete="new-password">
+                <button type="button" class="pw-toggle" hidden>Show</button>
+            </div>
+        </div>
+        <label class="acct-field">
+            <span class="acct-label">I am a</span>
+            <select class="acct-input acct-select" name="role">
+                <option value="student" {% if role == 'student' %}selected{% endif %}>Student</option>
+                <option value="owner" {% if role == 'owner' %}selected{% endif %}>Cafeteria owner</option>
+            </select>
+        </label>
+        <button type="submit" class="btn btn-block">Signup</button>
+        <p class="form-switch">Already have an account? <a href="{% url 'login' %}">Login &rarr;</a></p>
+    </form>
+</div>
+
+<script>
+// UI only: "Show / Hide" buttons for the password boxes (they stay hidden when JavaScript is off).
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+    var input = btn.parentNode.querySelector('input');
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+    });
+});
+</script>
+{% endblock %}
