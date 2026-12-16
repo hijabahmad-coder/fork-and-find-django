@@ -20,8 +20,8 @@ class ReviewForm(_StubView):
 
 
 class ReviewSave(_StubView):
-    pass
+    http_method_names = ['post', 'options']
 
 
 class ReviewDelete(_StubView):
-    pass
+    http_method_names = ['post', 'options']

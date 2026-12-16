@@ -54,14 +54,43 @@ class PhaseTwoLayoutTests(TestCase):
         )
 
     def test_all_named_urls_resolve(self):
-        names = [
-            'home', 'search', 'login', 'signup', 'logout',
-            'student_reviews', 'student_review_add', 'student_review_delete',
-            'owner_dashboard', 'owner_cafe_edit', 'owner_menu',
-            'owner_menu_add', 'owner_menu_delete', 'owner_menu_toggle',
-            'owner_reviews', 'admin_dashboard', 'admin_cafeterias',
-            'admin_owners', 'admin_reviews',
-        ]
-        for name in names:
+        routes = {
+            'home': (),
+            'search': (),
+            'cafeteria_detail': (1,),
+            'item_detail': (1,),
+            'login': (),
+            'signup': (),
+            'logout': (),
+            'student_reviews': (),
+            'student_review_form': (1,),
+            'student_review_add': (),
+            'student_review_delete': (),
+            'owner_dashboard': (),
+            'owner_cafe_edit': (),
+            'owner_menu': (),
+            'owner_menu_add': (),
+            'owner_menu_edit': (1,),
+            'owner_menu_delete': (),
+            'owner_menu_toggle': (),
+            'owner_reviews': (),
+            'admin_dashboard': (),
+            'admin_cafeterias': (),
+            'admin_owners': (),
+            'admin_reviews': (),
+        }
+        for name, args in routes.items():
             with self.subTest(name=name):
-                reverse(name)
+                reverse(name, args=args)
+
+    def test_post_only_stubs_reject_get(self):
+        routes = (
+            'student_review_add',
+            'student_review_delete',
+            'owner_menu_delete',
+            'owner_menu_toggle',
+        )
+        for name in routes:
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 405)

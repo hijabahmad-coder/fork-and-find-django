@@ -28,11 +28,11 @@ class MenuForm(_StubView):
 
 
 class MenuDelete(_StubView):
-    pass
+    http_method_names = ['post', 'options']
 
 
 class MenuToggle(_StubView):
-    pass
+    http_method_names = ['post', 'options']
 
 
 class OwnerReviews(_StubView):
