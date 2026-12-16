@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fork &amp; Find</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{% url 'home' %}">
+        {% include "includes/brand.html" %}
+        <span class="brand-name">FORK &amp; FIND</span>
+    </a>
+    <nav>
+        <a href="{% url 'home' %}#cafeterias">Cafeterias</a>
+        <a href="{% url 'search' %}">Find meals</a>
+        <a href="{% url 'search' %}?max_price=200">Under PKR 200</a>
+        {% if request.user.is_authenticated %}
+            {% if request.user.role == 'owner' %}<a href="{% url 'owner_dashboard' %}">My cafeteria</a>{% endif %}
+            {% if request.user.role == 'admin' %}<a href="{% url 'admin_dashboard' %}">Admin</a>{% endif %}
+            {% if request.user.role == 'student' %}
+                <a class="who" href="{% url 'student_reviews' %}" title="My reviews">{{ request.user.name }} ({{ request.user.role }})</a>
+            {% else %}
+                <span class="who">{{ request.user.name }} ({{ request.user.role }})</span>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" class="logout">{% csrf_token %}<button type="submit">Logout</button></form>
+        {% else %}
+            <a href="{% url 'signup' %}">Sign up</a>
+            <a class="btn nav-login" href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+<main class="{% block main_class %}container{% endblock %}">
+{% if messages %}
+    {% for message in messages %}
+        <div class="flash {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <svg class="footer-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 0 480 10 720 28s480 22 720-14V60H0z" fill="currentColor"/></svg>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a class="brand footer-logo" href="{% url 'home' %}">{% include "includes/brand.html" %}<span class="brand-name">FORK &amp; FIND</span></a>
+            <p><span>Good food. Near campus.</span><span>&copy; 2026 FORK &amp; FIND</span></p>
+        </div>
+        <div class="footer-right">
+            <nav class="footer-links">
+                <a href="{% url 'home' %}">Cafeterias</a>
+                <a href="{% url 'search' %}">Find meals</a>
+                <a href="{% url 'search' %}?max_price=200">Under PKR 200</a>
+                <a href="{% url 'search' %}?min_rating=4">Top rated</a>
+            </nav>
+            <span class="socials">
+                <a class="social" href="#" aria-label="Instagram"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+                <a class="social" href="#" aria-label="YouTube"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.7v6.6l5.6-3.3z" fill="#234b36"/></svg></a>
+            </span>
+        </div>
+    </div>
+    <svg class="deco fl1" style="right:1.2rem;bottom:.8rem;transform:rotate(15deg)" width="34" height="34" viewBox="0 0 24 24" fill="#7fa77d" aria-hidden="true"><path d="M3 21C2 10 9 3 21 3c1 11-6 18-18 18z"/></svg><svg class="deco fl2" style="left:1rem;bottom:.4rem;opacity:.6;transform:rotate(-30deg)" width="34" height="34" viewBox="0 0 24 24" fill="#7fa77d" aria-hidden="true"><path d="M3 21C2 10 9 3 21 3c1 11-6 18-18 18z"/></svg>
+</footer>
+</body>
+</html>

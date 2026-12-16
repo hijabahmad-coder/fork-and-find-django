@@ -313,3 +313,18 @@ main.account > .flash { max-width:1248px; margin:0 auto 24px; }
 .hero-visual.is-playing .hero-video.is-hidden { opacity:0; transition-duration:.65s; }
 .hero-video::-webkit-media-controls { display:none !important; }
 @media (max-width:860px) { .hero-visual { justify-self:center; max-width:30rem; } }
+
+/* ---- search and brand polish ---- */
+.hero-search { width:100%; max-width:34rem; gap:.35rem; padding:.45rem; border:1px solid rgba(35,75,54,.1); border-radius:16px; box-shadow:0 10px 28px rgba(35,75,54,.14); transition:box-shadow .18s ease,border-color .18s ease; }
+.hero-search:focus-within { border-color:rgba(35,75,54,.45); box-shadow:0 12px 32px rgba(35,75,54,.2),0 0 0 3px rgba(219,232,201,.75); }
+.hero-search input { padding:.8rem .9rem; color:var(--ink); }
+.hero-search input::placeholder { color:#7a817b; }
+.hero-search button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; white-space:nowrap; padding:.75rem 1.25rem; transition:background .18s ease,transform .18s ease; }
+.hero-search button:hover { transform:translateY(-1px); }
+.search-fork-mark { width:1.5rem; height:1.5rem; flex:none; border-radius:3px; box-shadow:0 0 0 2px rgba(255,255,255,.85); }
+@media (max-width:480px) {
+    .hero-search { gap:.15rem; }
+    .hero-search .s-ico { width:18px; margin-left:.5rem; }
+    .hero-search input { padding:.75rem .45rem; font-size:.9rem; }
+    .hero-search button { gap:.3rem; padding:.7rem .75rem; font-size:.9rem; }
+}

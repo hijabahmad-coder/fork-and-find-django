@@ -2,6 +2,8 @@ from pathlib import Path
 
 from .local_settings import DB_HOST, DB_PASSWORD, DB_PORT, DB_USER, SECRET_KEY
 
+SECRET_KEY = SECRET_KEY
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = True  # local development with runserver only
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']

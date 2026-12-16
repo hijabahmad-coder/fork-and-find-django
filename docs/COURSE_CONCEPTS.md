@@ -7,6 +7,16 @@
 | ORM create/delete, relationships | 03 | `seed_demo.py` |
 | Static files | 02 | `config/settings.py`, `static/` |
 | Media files | 07 | `config/settings.py`, `config/urls.py`, `uploads/` |
+| MVT | 02 | `templates/base.html`, `templates/cafes/home.html`, `cafes/views_public.py` |
+| URL routing and path converters | 02 | `config/urls.py` |
+| FBVs | 02 | `cafes/views_public.py` |
+| templates | 02 | `templates/` |
+| inheritance | 02 | `templates/base.html` |
+| include | 02 | `templates/includes/brand.html` |
+| models | 03 | `accounts/models.py`, `cafes/models.py` |
+| migrations | 03 | `*/migrations/` |
+| ORM filtering and relationships | 03 | `cafes/views_public.py`, `cafes/models.py` |
+| annotate/aggregate | 03 | `cafes/views_public.py` |
 
 ## Beyond the course
 | Concept | Why needed | Roman Urdu |
@@ -19,3 +29,5 @@
 | Unique / Check constraints | Data database level par safe | Ghalat row MySQL khud reject karta hai.<br>`IntegrityError` aata hai. |
 | Management command | Demo data reset | `manage.py seed_demo` apni command hai.<br>`atomic` se sab ya kuch nahi. |
 | Automated tests | Checks dobara chalane ke liye | `TestCase` alag test database banata hai.<br>Asal data safe rehta hai. |
+| Custom template tags | PHP helpers ko templates mein reuse karna | `cafe_extras.py` uploaded/default image aur hours banata hai.<br>Template HTML ko Django safely render karta hai. |
+| Media and file URLs | Browser ko uploads dene ke liye | `/uploads/` `MEDIA_ROOT` se map hota hai.<br>Phase 6 mein upload validation add hogi. |

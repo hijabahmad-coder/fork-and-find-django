@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block main_class %}home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <svg class="deco hero-hat" width="64" height="58" viewBox="0 0 54 50" fill="none" stroke="#a9c29b" stroke-width="1.8" aria-hidden="true"><path d="M14 30c-7-1-10-9-5-14 3-3 7-3 9-2 1-6 8-9 14-6 3 1 5 4 5 6 5-2 11 2 10 8-1 4-4 6-8 6v13H14z"/><path d="M14 38h28"/></svg><svg class="deco hero-leaf1" width="34" height="34" viewBox="0 0 24 24" fill="#c9dcb0" aria-hidden="true"><path d="M3 21C2 10 9 3 21 3c1 11-6 18-18 18z"/></svg><svg class="deco hero-leaf2" width="30" height="30" viewBox="0 0 24 24" fill="#c9dcb0" aria-hidden="true"><path d="M3 21C2 10 9 3 21 3c1 11-6 18-18 18z"/></svg>
+    <div class="hero-text">
+        <span class="pill"><svg width="20" height="16" viewBox="0 0 24 18" fill="currentColor" aria-hidden="true"><path d="M12 0 0 6l12 6 9-4.5V15h2V6zM5 10.5v4c0 1.7 3.1 3.5 7 3.5s7-1.8 7-3.5v-4L12 14z"/></svg>Made for campus life</span>
+        <h1>Good food.<br>Near campus.</h1>
+        <svg class="swoosh" width="270" height="22" viewBox="0 0 270 22" fill="none" aria-hidden="true"><path d="M3 16c40-9 100-12 150-8 20 1 40 3 55 6M170 8c25-2 55 0 70 6" stroke="#2d6a45" stroke-width="3" stroke-linecap="round"/></svg>
+        <p class="lead">Discover campus meals, explore cafeterias, and find something delicious within your budget.</p>
+        <form action="{% url 'search' %}" method="get" class="hero-search">
+            <svg class="s-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="text" name="q" placeholder="What are you craving?" maxlength="100" aria-label="Search a meal">
+            <button type="submit"><img class="search-fork-mark" src="{% static 'img/favicon.svg' %}" alt="">Find Meals</button>
+        </form>
+        <ul class="hero-points">
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><div><strong>Quick Search</strong><span>Find food nearby</span></div></li>
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><div><strong>Explore Cafeterias</strong><span>Discover options</span></div></li>
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><div><strong>Read Reviews</strong><span>See what others say</span></div></li>
+        </ul>
+    </div>
+    <div class="hero-visual">
+        <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture>
+            <source src="{% static 'img/hero-video.mp4' %}" type="video/mp4">
+            <source src="{% static 'img/hero-video.webm' %}" type="video/webm">
+        </video>
+    </div>
+</section>
+<script>
+(function () {
+    var v = document.querySelector('.hero-video');
+    if (!v) return;
+    var box = v.parentNode;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+        v.removeAttribute('autoplay');
+        v.pause();
+        v.addEventListener('loadedmetadata', function () { try { v.currentTime = Math.max(0, Math.min(21, v.duration - 1)); } catch (e) {} });
+        v.addEventListener('seeked', function () { box.classList.add('is-playing'); });
+        return;
+    }
+    var FADE_OUT = 0.7;
+    var FADE_IN_AT = 0.3;
+    function tick() {
+        if (!v.paused && v.duration) {
+            var t = v.currentTime;
+            v.classList.toggle('is-hidden', t < FADE_IN_AT || t > v.duration - FADE_OUT);
+            if (t >= FADE_IN_AT && !box.classList.contains('is-playing')) box.classList.add('is-playing');
+        }
+        requestAnimationFrame(tick);
+    }
+    v.addEventListener('pause', function () { box.classList.remove('is-playing'); });
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+    requestAnimationFrame(tick);
+})();
+</script>
+
+<section class="block" id="cafeterias">
+    <div class="title-row"><h2 class="block-title">Explore Campus Cafeterias</h2><svg class="deco-hat" width="54" height="50" viewBox="0 0 54 50" fill="none" stroke="#9db98f" stroke-width="2" aria-hidden="true"><path d="M14 30c-7-1-10-9-5-14 3-3 7-3 9-2 1-6 8-9 14-6 3 1 5 4 5 6 5-2 11 2 10 8-1 4-4 6-8 6v13H14z"/><path d="M14 38h28"/></svg></div>
+    {% if not cafes %}<p>No cafeterias yet.</p>{% endif %}
+    <div class="tiles">
+    {% for cafe in cafes %}
+        <a class="tile" href="{% url 'cafeteria_detail' cafe.cafe_id %}">
+            <div class="tile-photo">
+                {% cafe_image cafe as cafe_image_url %}
+                <img src="{{ cafe_image_url }}" alt="{{ cafe.name }}" loading="lazy">
+                {% if cafe.cafe_id == popular_id %}<span class="badge">Popular</span>{% endif %}
+            </div>
+            <div class="tile-body">
+                <h3>{{ cafe.name }}</h3>
+                <p><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> {{ cafe.department }} | {{ cafe.location }}</p>
+                <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {% cafe_hours cafe %}</p>
+                <p class="tile-meta">{{ cafe.item_count }} items | {% if cafe.avg_rating != None %}&#9733; {{ cafe.avg_rating|floatformat:1 }}{% else %}no reviews yet{% endif %}</p>
+                <span class="tile-link">View Menu &rarr;</span>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+</section>
+
+{% if top_meals %}
+<section class="block">
+    <div class="title-row"><h2 class="block-title">Good meals. Student-friendly prices.</h2><svg class="deco-leaf" width="30" height="30" viewBox="0 0 24 24" fill="#c9dcb0" aria-hidden="true"><path d="M3 21C2 10 9 3 21 3c1 11-6 18-18 18z"/></svg></div>
+    <p class="block-sub">Everyday favourites that fit your budget.</p>
+    <div class="tiles">
+    {% for meal in top_meals %}
+        <a class="tile" href="{% url 'item_detail' meal.item_id %}">
+            <div class="tile-photo">{% meal_image meal as meal_image_url %}<img src="{{ meal_image_url }}" alt="{{ meal.name }}" loading="lazy"></div>
+            <div class="tile-body">
+                <h3>{{ meal.name }}</h3>
+                <p class="muted">{{ meal.cafe.name }}</p>
+                <p class="price-row"><strong>PKR {{ meal.price|floatformat:"0g" }}</strong><span>&#9733; {{ meal.avg_rating|floatformat:1 }} ({{ meal.review_count }})</span></p>
+                <span class="tile-link">View details &rarr;</span>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
