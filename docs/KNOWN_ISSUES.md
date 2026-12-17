@@ -3,6 +3,7 @@
 - Item page shows "(1 reviews)".
 - PHP cafeteria edit and admin add allow 150 characters on 100-character columns (name, department, timings). Phase 7 intentionally validates admin-add fields against the schema (100/100/150/100) instead of reproducing the PHP insert failure; the owner-edit mismatch remains.
 - Admin actions may show success for a valid positive ID that matches no row; this preserves PHP's lack of affected-row checks.
+- Django retains rejected owner requests with the admin-provided reason and blocks their login; the PHP reference deletes pending owners when rejected.
 
 ## Database differences from schema.sql (`SHOW CREATE TABLE`, MySQL 8.0.46)
 - Foreign keys have no `ON DELETE` clause; Django does CASCADE / SET NULL in Python.
