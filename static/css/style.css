@@ -258,6 +258,7 @@ main.account > .flash { max-width:1248px; margin:0 auto 24px; }
 .rf-textarea { display:block; width:100%; min-height:118px; padding:16px; border:1px solid #e7e3db; border-radius:6px; background:#fff; font-family:Inter, system-ui, Arial, sans-serif; font-size:14px; line-height:1.45; color:#282b27; resize:vertical; }
 .rf-textarea::placeholder { color:#777970; opacity:1; }
 .rf-textarea:focus { outline:2px solid var(--sage); border-color:var(--accent); }
+.rf-count { align-self:flex-end; color:#777970; font-size:12px; }
 .rf-submit { align-self:flex-start; width:156px; padding:14px 22px; border-radius:18px; font-size:14px; font-weight:600; line-height:1.45; text-align:center; }
 .rf-delete { margin:0; }
 .rf-delete button, .rf-delete button:hover { padding:0; background:none; border-radius:0; color:#a12222; font-size:14px; font-weight:600; }

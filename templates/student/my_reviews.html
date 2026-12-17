@@ -18,7 +18,7 @@
             <p><a class="btn" href="{% url 'student_review_form' review.item.item_id %}">Edit review</a></p>
             <form method="post" action="{% url 'student_review_delete' %}" onsubmit="return confirm('Delete this review?');">
                 {% csrf_token %}
-                <input type="hidden" name="review_id" value="{{ review.review_id }}">
+                <input type="hidden" name="item_id" value="{{ review.item.item_id }}">
                 <button type="submit" class="danger">Delete review</button>
             </form>
         </article>

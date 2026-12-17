@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from cafes.models import Review
+from cafes.models import MenuItem, Review
 
 
 class StudentReviewTests(TestCase):
@@ -56,17 +56,28 @@ class StudentReviewTests(TestCase):
             response.context['form'].initial['comment'],
             'Best biryani on campus, great portion.',
         )
+        self.assertContains(response, 'class="star-picker"')
+        self.assertContains(
+            response,
+            'id="rating-5" name="rating" value="5" required checked',
+        )
+        self.assertContains(response, 'id="comment-count"')
+        self.assertContains(response, 'maxlength="500"')
 
     def test_student_can_create_and_update_review(self):
         self.client.force_login(self.student)
         path = reverse('student_review_add')
+        cafe_path = reverse(
+            'cafeteria_detail',
+            args=[MenuItem.objects.get(pk=2).cafe_id],
+        )
 
         response = self.client.post(path, {
             'item': '2',
             'rating': '4',
             'comment': 'Fresh and tasty.',
         })
-        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertRedirects(response, cafe_path)
         self.assertTrue(
             Review.objects.filter(
                 item_id=2,
@@ -81,7 +92,7 @@ class StudentReviewTests(TestCase):
             'rating': '3',
             'comment': 'Still good, but a little salty.',
         })
-        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertRedirects(response, cafe_path)
         self.assertEqual(
             Review.objects.filter(item_id=2, user=self.student).count(),
             1,
@@ -101,25 +112,32 @@ class StudentReviewTests(TestCase):
             'item': '2',
             'rating': '6',
             'comment': 'Out of range.',
-        })
+        }, follow=True)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Select a valid choice')
+        self.assertRedirects(response, reverse('home'))
+        self.assertContains(response, 'Review not saved.')
         self.assertFalse(Review.objects.filter(item_id=2, user=self.student).exists())
 
     def test_student_can_delete_only_their_own_review(self):
         self.client.force_login(self.student)
         own_review = Review.objects.get(item_id=1, user=self.student)
-        another_review = Review.objects.get(item_id=1, user_id=7)
+        another_review, _ = Review.objects.get_or_create(
+            item_id=2,
+            user_id=7,
+            defaults={'rating': 4, 'comment': 'A review by another student.'},
+        )
         path = reverse('student_review_delete')
 
-        response = self.client.post(path, {'review_id': another_review.review_id})
+        response = self.client.post(path, {'item_id': another_review.item_id})
         self.assertRedirects(response, reverse('student_reviews'))
         self.assertTrue(Review.objects.filter(pk=another_review.pk).exists())
+        self.assertFalse(Review.objects.filter(item_id=2, user=self.student).exists())
 
-        response = self.client.post(path, {'review_id': own_review.review_id})
+        another_review_for_same_item = Review.objects.get(item_id=1, user_id=7)
+        response = self.client.post(path, {'item_id': own_review.item_id})
         self.assertRedirects(response, reverse('student_reviews'))
         self.assertFalse(Review.objects.filter(pk=own_review.pk).exists())
+        self.assertTrue(Review.objects.filter(pk=another_review_for_same_item.pk).exists())
 
     def test_review_save_and_delete_are_post_only(self):
         self.client.force_login(self.student)

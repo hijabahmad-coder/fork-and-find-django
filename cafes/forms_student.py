@@ -9,15 +9,20 @@ class ReviewInputForm(forms.Form):
         widget=forms.HiddenInput,
     )
     rating = forms.ChoiceField(
-        choices=[(rating, '{} star{}'.format(rating, '' if rating == 1 else 's'))
+        choices=[(str(rating), '{} star{}'.format(rating, '' if rating == 1 else 's'))
                  for rating in range(1, 6)],
     )
     comment = forms.CharField(
         required=False,
         max_length=500,
-        widget=forms.Textarea(attrs={'rows': 4}),
+        widget=forms.Textarea(attrs={
+            'rows': 4,
+            'maxlength': 500,
+            'class': 'rf-textarea',
+            'placeholder': 'Share what you thought about this meal.',
+        }),
     )
 
 
 class ReviewDeleteForm(forms.Form):
-    review_id = forms.IntegerField(min_value=1)
+    item_id = forms.IntegerField(min_value=1)

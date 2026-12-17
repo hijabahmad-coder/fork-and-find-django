@@ -30,12 +30,14 @@ class ReviewForm(StudentView, View):
         review = Review.objects.filter(item=item, user=request.user).first()
         initial = {'item': item}
         if review is not None:
-            initial.update(rating=review.rating, comment=review.comment)
+            initial.update(rating=str(review.rating), comment=review.comment)
 
+        form = ReviewInputForm(initial=initial)
         return render(request, 'student/review_form.html', {
             'item': item,
-            'form': ReviewInputForm(initial=initial),
+            'form': form,
             'review': review,
+            'comment_length': len(form['comment'].value() or ''),
         })
 
 
@@ -45,19 +47,15 @@ class ReviewSave(StudentView, View):
     def post(self, request):
         form = ReviewInputForm(request.POST)
         if not form.is_valid():
-            item = MenuItem.objects.filter(pk=request.POST.get('item')).first()
-            review = (
-                Review.objects.filter(item=item, user=request.user).first()
-                if item is not None else None
+            messages.error(
+                request,
+                'Review not saved. Select a meal and rating, and keep the comment within 500 characters.',
             )
-            return render(request, 'student/review_form.html', {
-                'item': item,
-                'form': form,
-                'review': review,
-            })
+            return redirect('home')
 
-        review, created = Review.objects.update_or_create(
-            item=form.cleaned_data['item'],
+        item = form.cleaned_data['item']
+        _, created = Review.objects.update_or_create(
+            item=item,
             user=request.user,
             defaults={
                 'rating': form.cleaned_data['rating'],
@@ -68,7 +66,7 @@ class ReviewSave(StudentView, View):
             messages.success(request, 'Review submitted.')
         else:
             messages.success(request, 'Review updated.')
-        return redirect('student_reviews')
+        return redirect('cafeteria_detail', cafe_id=item.cafe_id)
 
 
 class ReviewDelete(StudentView, View):
@@ -81,7 +79,7 @@ class ReviewDelete(StudentView, View):
             return redirect('student_reviews')
 
         deleted, _ = Review.objects.filter(
-            review_id=form.cleaned_data['review_id'],
+            item_id=form.cleaned_data['item_id'],
             user=request.user,
         ).delete()
         if deleted:
