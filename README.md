@@ -1,5 +1,5 @@
 # Fork & Find (Django + MySQL)
-Django port of https://github.com/kamer-heap/FORK-and-FIND (commit 9d40c46). Status: Phase 1.
+Django port of https://github.com/kamer-heap/FORK-and-FIND (commit 9d40c46). Status: Phases 0–7 implemented; Phase 8 parity audit pending.
 
 ## Setup (Ubuntu / WSL)
 ```bash

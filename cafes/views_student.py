@@ -10,23 +10,23 @@ from .forms_student import ReviewDeleteForm, ReviewSaveForm
 from .models import MenuItem, Review
 
 
-class MyReviews(RoleRequiredMixin, View):
+class StudentView(RoleRequiredMixin):
     required_role = 'student'
 
+
+class MyReviews(StudentView, View):
     def get(self, request):
         reviews = (
             Review.objects.filter(user=request.user)
             .select_related('item__cafe')
-            .order_by('-date')
+            .order_by('-date', '-review_id')
         )
         return render(request, 'student/my_reviews.html', {
             'reviews': reviews,
         })
 
 
-class ReviewForm(RoleRequiredMixin, View):
-    required_role = 'student'
-
+class ReviewForm(StudentView, View):
     def get(self, request, item_id):
         item = (
             MenuItem.objects.select_related('cafe')
@@ -53,8 +53,7 @@ class ReviewForm(RoleRequiredMixin, View):
         })
 
 
-class ReviewSave(RoleRequiredMixin, View):
-    required_role = 'student'
+class ReviewSave(StudentView, View):
     http_method_names = ['post', 'options']
 
     def post(self, request):
@@ -88,8 +87,7 @@ class ReviewSave(RoleRequiredMixin, View):
         return redirect('cafeteria_detail', cafe_id=item.cafe_id)
 
 
-class ReviewDelete(RoleRequiredMixin, View):
-    required_role = 'student'
+class ReviewDelete(StudentView, View):
     http_method_names = ['post', 'options']
 
     def post(self, request):

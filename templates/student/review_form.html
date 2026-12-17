@@ -38,7 +38,7 @@
             <label class="acct-label" for="comment">Your review</label>
             <textarea class="rf-textarea" id="comment" name="comment" maxlength="500" placeholder="How was the taste, portion size and value?">{{ form.comment.value|default_if_none:"" }}</textarea>
         </div>
-        <p class="acct-hint">Up to 500 characters &middot; <span id="rf-count">{{ form.comment.value|default_if_none:""|length }}</span> / 500</p>
+        <p class="acct-hint">Up to 500 characters &middot; <span id="rf-count" aria-live="polite">{{ form.comment.value|default_if_none:""|length }}</span> / 500</p>
 
         <button type="submit" class="btn rf-submit">{% if review %}Update Review{% else %}Submit Review{% endif %}</button>
     </form>

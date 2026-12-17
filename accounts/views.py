@@ -41,10 +41,18 @@ class LoginView(GuestOnlyMixin, View):
             if user is None:
                 form.add_error(None, 'Invalid email or password.')
             elif user.role == 'owner' and not user.is_approved:
-                form.add_error(
-                    None,
-                    'Your owner account is waiting for admin approval.',
-                )
+                if user.rejection_reason:
+                    form.add_error(
+                        None,
+                        'Your owner account was rejected. Reason: {}'.format(
+                            user.rejection_reason,
+                        ),
+                    )
+                else:
+                    form.add_error(
+                        None,
+                        'Your owner account is waiting for admin approval.',
+                    )
             else:
                 login(request, user)
                 return redirect(home_for_role(user.role))

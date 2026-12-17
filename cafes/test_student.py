@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
-from cafes.models import Review
+from cafes.models import MenuItem, Review
 
 
 class StudentReviewTests(TestCase):
@@ -54,7 +54,8 @@ class StudentReviewTests(TestCase):
         self.assertTemplateUsed(response, 'student/review_form.html')
         self.assertContains(response, 'id="star5" value="5" checked')
         self.assertContains(response, 'Best biryani on campus, great portion.')
-        self.assertContains(response, 'id="rf-count">38</span>')
+        self.assertContains(response, 'id="rf-count" aria-live="polite">38</span>')
+        self.assertContains(response, 'maxlength="500"')
 
         missing = self.client.get(reverse('student_review_form', args=(999,)))
         self.assertEqual(missing.status_code, 404)
@@ -83,7 +84,10 @@ class StudentReviewTests(TestCase):
         })
         self.assertRedirects(
             response,
-            reverse('cafeteria_detail', args=(1,)),
+            reverse(
+                'cafeteria_detail',
+                args=(MenuItem.objects.get(item_id=2).cafe_id,),
+            ),
             fetch_redirect_response=False,
         )
         review.refresh_from_db()
@@ -92,6 +96,47 @@ class StudentReviewTests(TestCase):
         self.assertEqual(review.user_id, self.student.user_id)
         self.assertGreater(review.date, previous_date)
         self.assertEqual(Review.objects.filter(item_id=1).count(), 2)
+
+    def test_save_creates_and_updates_one_review_per_item(self):
+        self.login_as()
+        path = reverse('student_review_add')
+
+        response = self.client.post(path, {
+            'item_id': '2',
+            'rating': '4',
+            'comment': 'Fresh and tasty.',
+        })
+        self.assertRedirects(
+            response,
+            reverse('cafeteria_detail', args=(1,)),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(
+            Review.objects.filter(
+                item_id=2,
+                user=self.student,
+                rating=4,
+                comment='Fresh and tasty.',
+            ).exists(),
+        )
+
+        self.client.post(path, {
+            'item_id': '2',
+            'rating': '3',
+            'comment': 'Still good, but a little salty.',
+        })
+        self.assertEqual(
+            Review.objects.filter(item_id=2, user=self.student).count(),
+            1,
+        )
+        self.assertTrue(
+            Review.objects.filter(
+                item_id=2,
+                user=self.student,
+                rating=3,
+                comment='Still good, but a little salty.',
+            ).exists(),
+        )
 
     def test_invalid_or_missing_item_review_redirects_with_flash(self):
         self.login_as()
@@ -113,10 +158,10 @@ class StudentReviewTests(TestCase):
         self.assertContains(response, 'That menu item does not exist.')
 
     def test_delete_is_post_only_and_deletes_only_current_students_review(self):
+        self.login_as()
         response = self.client.get(reverse('student_review_delete'))
         self.assertEqual(response.status_code, 405)
 
-        self.login_as()
         response = self.client.post(reverse('student_review_delete'), {
             'item_id': '1',
         })

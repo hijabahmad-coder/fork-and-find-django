@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}{% if item %}Edit menu item{% else %}Add menu item{% endif %} | Fork &amp; Find{% endblock %}
+{% block main_class %}account owner-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/manage.css' %}"><link rel="stylesheet" href="{% static 'css/form.css' %}">{% endblock %}
+
+{% block content %}
+<div class="rf-wrap ow-wrap">
+    <div class="rf-intro">
+        <p class="of-crumb">Menu / {% if item %}Edit item{% else %}Add item{% endif %}</p>
+        <h1>{% if item %}Edit Menu Item{% else %}Add Menu Item{% endif %}</h1>
+        <p class="ow-sub">{% if item %}Update the details students see for this meal.{% else %}Add a meal, set its price and help students discover it.{% endif %}</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="of-card">
+        {% csrf_token %}
+        {% if item %}<input type="hidden" name="id" value="{{ item.item_id }}">{% endif %}
+        <h2>Meal information</h2>
+        {% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
+
+        <div class="of-field">
+            <label class="of-label" for="name">Food name</label>
+            <input class="of-input" type="text" id="name" name="name" value="{{ form.name.value|default_if_none:'' }}" required maxlength="100" placeholder="e.g. Chicken Biryani">
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="price">Price (PKR)</label>
+            <input class="of-input" type="number" id="price" name="price" value="{{ form.price.value|default_if_none:'' }}" required min="0.01" step="0.01" placeholder="e.g. 250">
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="category">Category</label>
+            <input class="of-input" type="text" id="category" name="category" value="{{ form.category.value|default_if_none:'' }}" required maxlength="50" placeholder="e.g. Rice, Chinese, Drinks">
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="description">Description (optional)</label>
+            <textarea class="of-textarea" id="description" name="description" maxlength="500" placeholder="A short description of the meal.">{{ form.description.value|default_if_none:'' }}</textarea>
+        </div>
+
+        <div class="of-field">
+            <span class="of-label">Food image{% if item.image %} (optional){% endif %}</span>
+            <div class="of-image">
+                {% if item %}
+                    {% meal_image item as image_url %}
+                    <img class="of-preview" id="image-preview" src="{{ image_url }}" alt="Current meal image">
+                {% endif %}
+                <input class="visually-hidden of-file-input" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"{% if not item or not item.image %} required{% endif %}>
+                <label class="mr-btn of-file" for="image">{% if item %}Change Image{% else %}Choose Image{% endif %}</label>
+                <p class="of-hint" id="image-note">JPG, PNG or WebP, up to 2 MB. A food image is required.</p>
+            </div>
+        </div>
+
+        <div class="of-actions">
+            <button type="submit" class="mr-btn is-primary">Save Item</button>
+            <a class="mr-btn" href="{% url 'owner_menu' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+(function () {
+    var input = document.getElementById('image'), note = document.getElementById('image-note'), prev = document.getElementById('image-preview');
+    if (!input) return;
+    input.addEventListener('change', function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        if (note) note.textContent = 'Selected \u00b7 ' + f.name;
+        if (prev) prev.src = URL.createObjectURL(f);
+    });
+})();
+</script>
+{% endblock %}
