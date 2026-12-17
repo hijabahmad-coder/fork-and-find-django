@@ -7,7 +7,14 @@ from django.views import View
 from accounts.mixins import RoleRequiredMixin
 
 from .forms_student import ReviewDeleteForm, ReviewSaveForm
-from .models import MenuItem, Review
+from .models import MenuItem, Order, Review
+
+
+def can_review(user, item):
+    """Old review can be edited; a new one needs a picked-up order."""
+    return (Review.objects.filter(user=user, item=item).exists()
+            or Order.objects.filter(student=user, status=Order.Status.PICKED_UP,
+                                    lines__item=item).exists())
 
 
 class StudentView(RoleRequiredMixin):
@@ -73,6 +80,10 @@ class ReviewSave(StudentView, View):
         if item is None:
             messages.error(request, 'That menu item does not exist.')
             return redirect('home')
+
+        if not can_review(request.user, item):
+            messages.error(request, 'You can review a meal after picking up an order.')
+            return redirect('item_detail', item_id=item.item_id)
 
         Review.objects.update_or_create(
             item=item,

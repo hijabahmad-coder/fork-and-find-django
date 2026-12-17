@@ -39,3 +39,11 @@
 | Media and file URLs | Browser ko uploads dene ke liye | `/uploads/` `MEDIA_ROOT` se map hota hai.<br>`cafes/uploads.py` content check, size limit aur random filename lagata hai. |
 | Pillow content check | Fake image extensions reject karne ke liye | File ka naam ya browser MIME trust nahi hota.<br>JPEG, PNG ya WebP format Pillow se verify hota hai. |
 | `CSRF_FAILURE_VIEW` | PHP ka exact CSRF error dena | Django ki default error screen replace hoti hai.<br>POST token na ho to PHP jaisa 403 milta hai. |
+
+## Variant 2 (new)
+| Concept | Where used |
+|---|---|
+| TextChoices | `cafes/models.py` |
+| Context processor | `cafes/context_processors.py` |
+| `select_for_update` | `cafes/views_orders.py` |
+| `JsonResponse` + `fetch` | `cafes/views_orders.py`, `templates/orders/my_orders.html` |

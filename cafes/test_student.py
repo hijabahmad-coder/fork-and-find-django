@@ -1,14 +1,15 @@
 from datetime import timedelta
 from io import StringIO
+from uuid import uuid4
 
 from django.contrib import messages
 from django.core.management import call_command
 from django.test import TestCase
-from django.urls import reverse
 from django.utils import timezone
+from django.urls import reverse
 
 from accounts.models import User
-from cafes.models import MenuItem, Review
+from cafes.models import MenuItem, Order, OrderItem, Review
 
 
 class StudentReviewTests(TestCase):
@@ -99,6 +100,22 @@ class StudentReviewTests(TestCase):
 
     def test_save_creates_and_updates_one_review_per_item(self):
         self.login_as()
+        item = MenuItem.objects.get(item_id=2)
+        order = Order.objects.create(
+            student=self.student,
+            cafe=item.cafe,
+            status=Order.Status.PICKED_UP,
+            pickup_time=timezone.now(),
+            total=item.price,
+            token=uuid4(),
+        )
+        OrderItem.objects.create(
+            order=order,
+            item=item,
+            item_name=item.name,
+            unit_price=item.price,
+            quantity=1,
+        )
         path = reverse('student_review_add')
 
         response = self.client.post(path, {

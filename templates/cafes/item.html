@@ -26,11 +26,17 @@
     <p>{% if item.available %}Available today{% else %}Sold out today{% endif %}</p>
     <p>
         {% if item.avg_rating != None %}
-            &#9733; {{ item.avg_rating|floatformat:1 }} ({{ item.review_count }} reviews)
+            &#9733; {{ item.avg_rating|floatformat:1 }} ({{ item.review_count }} review{{ item.review_count|pluralize }})
         {% else %}
             No reviews yet
         {% endif %}
     </p>
+    {% if is_student and item.available %}
+        <form method="post" action="{% url 'cart_update' item.item_id %}">{% csrf_token %}
+            <label>Quantity <input type="number" name="quantity" value="1" min="1" max="10"></label>
+            <button type="submit" class="btn">Add to cart</button>
+        </form>
+    {% endif %}
     {% if is_student %}
         <a class="tile-link" href="{% url 'student_review_form' item.item_id %}">Write a review &rarr;</a>
     {% endif %}

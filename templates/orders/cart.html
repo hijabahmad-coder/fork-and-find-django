@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Your cart</h1>
+{% for l in lines %}
+<article class="review-card">
+  <strong>{{ l.item.name }}</strong> PKR {{ l.subtotal|floatformat:"0g" }}
+  <form method="post" action="{% url 'cart_update' l.item.item_id %}">{% csrf_token %}
+    <input type="number" name="quantity" value="{{ l.qty }}" min="0" max="10">
+    <button class="btn">Update</button> <small>0 removes it</small>
+  </form>
+</article>
+{% empty %}<p class="empty-state">Your cart is empty.</p>{% endfor %}
+{% if lines %}
+<p><strong>Total: PKR {{ total|floatformat:"0g" }}</strong> (cash on pickup)</p>
+<form method="post" action="{% url 'checkout' %}">{% csrf_token %}
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Pickup time today <input type="time" name="pickup" required></label>
+  <button class="btn">Place order</button>
+</form>
+{% endif %}
+{% endblock %}

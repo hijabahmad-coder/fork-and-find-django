@@ -60,3 +60,41 @@ class Review(models.Model):
             models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5),
                                    name='chk_rating'),
         ]
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        PREPARING = 'preparing', 'Preparing'
+        READY = 'ready', 'Ready'
+        PICKED_UP = 'picked_up', 'Picked up'
+        CANCELLED = 'cancelled', 'Cancelled'
+
+    order_id = models.AutoField(primary_key=True)
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE,
+                                db_column='student_id')
+    cafe = models.ForeignKey(Cafeteria, models.PROTECT, db_column='cafe_id')
+    status = models.CharField(max_length=10, choices=Status.choices,
+                              default=Status.PENDING)
+    pickup_time = models.DateTimeField()
+    total = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(default=timezone.now)
+    token = models.UUIDField(unique=True)  # stops double submit
+
+    class Meta:
+        db_table = 'Orders'
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, models.CASCADE, db_column='order_id',
+                              related_name='lines')
+    item = models.ForeignKey(MenuItem, models.SET_NULL, db_column='item_id',
+                             null=True, blank=True)
+    item_name = models.CharField(max_length=100)
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2)
+    quantity = models.PositiveSmallIntegerField()
+
+    class Meta:
+        db_table = 'Order_Items'
+        constraints = [models.CheckConstraint(
+            condition=Q(quantity__gte=1, quantity__lte=10), name='chk_qty')]
