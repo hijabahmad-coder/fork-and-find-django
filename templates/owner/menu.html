@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}Manage menu | Fork &amp; Find{% endblock %}
+{% block main_class %}account owner-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/manage.css' %}">{% endblock %}
+
+{% block content %}
+<div class="rf-wrap ow-wrap">
+    <div class="rf-intro">
+        <p class="ow-eyebrow">OWNER WORKSPACE</p>
+        <h1>Manage Menu</h1>
+        <p class="ow-sub">{{ cafe.name }} &middot; {{ item_count }} menu item{% if item_count != 1 %}s{% endif %}</p>
+        <a class="mr-btn is-primary" href="{% url 'owner_menu_add' %}">Add Menu Item</a>
+    </div>
+
+    <section class="ow-section">
+        <p class="ow-label">Your campus menu</p>
+        <div class="om-table">
+            {% if not items %}
+                <p class="om-empty">No items yet. Use "Add Menu Item" to create your first one.</p>
+            {% else %}
+                <div class="om-head">
+                    <span>Menu item</span><span>Price</span><span>Rating</span><span>Availability</span><span>Actions</span>
+                </div>
+                {% for item in items %}
+                    <div class="om-row">
+                        <div class="om-meal">
+                            {% meal_image item as image_url %}
+                            <img class="om-photo" src="{{ image_url }}" alt="">
+                            <div class="om-name-wrap">
+                                <span class="om-name">{{ item.name }}</span>
+                                <span class="om-sub">PKR {{ item.price|floatformat:"0g" }}{% if item.avg_rating != None %}&nbsp;&nbsp;&nbsp; ★ {{ item.avg_rating|floatformat:1 }}{% endif %}</span>
+                            </div>
+                        </div>
+                        <div class="om-price">PKR {{ item.price|floatformat:"0g" }}</div>
+                        <div class="om-rating">{% if item.avg_rating != None %}★ {{ item.avg_rating|floatformat:1 }}{% else %}–{% endif %}</div>
+                        <div class="om-avail">
+                            {% if item.available %}
+                                <span class="om-badge is-on">Available</span>
+                            {% else %}
+                                <span class="om-badge is-off">Sold out</span>
+                            {% endif %}
+                        </div>
+                        <div class="om-actions">
+                            <div class="om-links">
+                                <a class="ow-link" href="{% url 'owner_menu_edit' item.item_id %}">Edit</a>
+                                <span aria-hidden="true">&middot;</span>
+                                <form method="post" action="{% url 'owner_menu_delete' %}" onsubmit="return confirm('Delete this item and its reviews?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                                    <button type="submit" class="ow-link">Delete</button>
+                                </form>
+                            </div>
+                            <form method="post" action="{% url 'owner_menu_toggle' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                                <button type="submit" class="mr-btn">{% if item.available %}Mark sold out{% else %}Mark available{% endif %}</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}Student reviews | Fork &amp; Find{% endblock %}
+{% block main_class %}account owner-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/manage.css' %}">{% endblock %}
+
+{% block content %}
+<div class="rf-wrap ow-wrap">
+    <div class="rf-intro">
+        <p class="ow-eyebrow">OWNER WORKSPACE</p>
+        <h1>Student Reviews</h1>
+        <p class="ow-sub">See what students are saying about your menu.</p>
+    </div>
+
+    <div class="ow-summary">
+        <p class="ow-summary-main">{{ cafe.name }} &middot; {{ reviews|length }} review{% if reviews|length != 1 %}s{% endif %}</p>
+        <p class="ow-summary-note">Reviews are shared by students. Only administrators can moderate them.</p>
+    </div>
+
+    {% if not reviews %}
+        <div class="mr-empty">
+            <h2>No reviews yet</h2>
+            <p>Student reviews of your menu will show up here.</p>
+        </div>
+    {% else %}
+        <div class="mr-list">
+            {% for review in reviews %}
+                <article class="mr-card ow-card">
+                    <p class="mr-by">{{ review.user.name }}</p>
+                    <p class="mr-meal">{{ review.item.name }}</p>
+                    <p class="mr-stars" aria-label="{{ review.rating }} out of 5 stars">{{ review.rating|stars }}&nbsp;&nbsp;{{ review.rating|floatformat:1 }}</p>
+                    {% if review.comment.strip %}<p class="mr-text">{{ review.comment }}</p>{% endif %}
+                    <p class="mr-date">{{ review.date|date:"j F Y" }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

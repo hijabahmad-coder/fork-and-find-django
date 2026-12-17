@@ -6,7 +6,7 @@
 | Migrations | 03 | `*/migrations/` |
 | ORM create/delete, relationships | 03 | `seed_demo.py`, `cafes/views_admin.py` |
 | Static files | 02 | `config/settings.py`, `static/` |
-| Media files | 07 | `config/settings.py`, `config/urls.py`, `uploads/` |
+| Media files | 07 | `config/settings.py`, `config/urls.py`, `cafes/uploads.py`, owner forms |
 | MVT | 02 | `templates/base.html`, `templates/cafes/home.html`, `cafes/views_public.py` |
 | URL routing and path converters | 02 | `config/urls.py` |
 | FBVs | 02 | `cafes/views_public.py` |
@@ -37,5 +37,6 @@
 | Management command | Demo data reset | `manage.py seed_demo` apni command hai.<br>`atomic` se sab ya kuch nahi. |
 | Automated tests | Checks dobara chalane ke liye | `TestCase` alag test database banata hai.<br>Asal data safe rehta hai. |
 | Custom template tags | PHP helpers ko templates mein reuse karna | `cafe_extras.py` uploaded/default image aur hours banata hai.<br>Template HTML ko Django safely render karta hai. |
-| Media and file URLs | Browser ko uploads dene ke liye | `/uploads/` `MEDIA_ROOT` se map hota hai.<br>Phase 6 mein upload validation add hogi. |
+| Media and file URLs | Browser ko uploads dene ke liye | `/uploads/` `MEDIA_ROOT` se map hota hai.<br>`cafes/uploads.py` content check, size limit aur random filename lagata hai. |
+| Pillow content check | Fake image extensions reject karne ke liye | File ka naam ya browser MIME trust nahi hota.<br>JPEG, PNG ya WebP format Pillow se verify hota hai. |
 | `CSRF_FAILURE_VIEW` | PHP ka exact CSRF error dena | Django ki default error screen replace hoti hai.<br>POST token na ho to PHP jaisa 403 milta hai. |

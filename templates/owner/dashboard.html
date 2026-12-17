@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}Owner dashboard | Fork &amp; Find{% endblock %}
+{% block main_class %}account owner-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/manage.css' %}">{% endblock %}
+
+{% block content %}
+<div class="rf-wrap ow-wrap">
+    <div class="rf-intro">
+        <p class="ow-eyebrow">OWNER WORKSPACE</p>
+        <h1>Your Cafeteria</h1>
+        <p class="ow-sub">A simple place to keep your cafeteria up to date.</p>
+    </div>
+
+    {% if not cafe %}
+        <div class="mr-empty">
+            <h2>No cafeteria yet</h2>
+            <p>No cafeteria is assigned to your account yet. Ask an admin to assign one.</p>
+        </div>
+    {% else %}
+        <section class="ow-overview">
+            <div class="ow-identity">
+                <h2 class="ow-cafe-name">{{ cafe.name }}</h2>
+                <p class="ow-cafe-place">{{ cafe.department }} &middot; {{ cafe.location }}</p>
+                <p class="ow-cafe-time">{% cafe_hours cafe %}</p>
+            </div>
+            <a class="mr-btn" href="{% url 'owner_cafe_edit' %}">Edit Cafeteria</a>
+        </section>
+
+        <div class="ow-stats">
+            <div class="ow-stat">
+                <p class="ow-stat-label">Menu items</p>
+                <p class="ow-stat-num">{{ menu_count }}</p>
+            </div>
+            <div class="ow-stat">
+                <p class="ow-stat-label">Student reviews</p>
+                <p class="ow-stat-num">{{ review_count }}</p>
+            </div>
+        </div>
+
+        <div class="ow-actions">
+            <a class="mr-btn is-primary" href="{% url 'owner_menu' %}">Manage Menu</a>
+            <a class="mr-btn" href="{% url 'owner_reviews' %}">View Reviews</a>
+        </div>
+
+        <section class="ow-section">
+            <h2>Recent reviews</h2>
+            {% if not recent_reviews %}
+                <div class="mr-empty">
+                    <h2>No reviews yet</h2>
+                    <p>Student reviews of your menu will show up here.</p>
+                </div>
+            {% else %}
+                <div class="ow-feed">
+                    {% for review in recent_reviews %}
+                        <article class="mr-card ow-card">
+                            <p class="mr-by">{{ review.user.name }}</p>
+                            <p class="mr-meal">{{ review.item.name }}</p>
+                            <p class="mr-stars" aria-label="{{ review.rating }} out of 5 stars">{{ review.rating|stars }}&nbsp;&nbsp;{{ review.rating|floatformat:1 }}</p>
+                            {% if review.comment.strip %}<p class="mr-text">{{ review.comment }}</p>{% endif %}
+                            <p class="mr-date">{{ review.date|date:"j F Y" }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

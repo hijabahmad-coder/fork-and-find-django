@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static cafe_extras %}
+
+{% block title %}Edit cafeteria | Fork &amp; Find{% endblock %}
+{% block main_class %}account owner-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/manage.css' %}"><link rel="stylesheet" href="{% static 'css/form.css' %}">{% endblock %}
+
+{% block content %}
+<div class="rf-wrap ow-wrap">
+    <div class="rf-intro">
+        <p class="of-crumb">Cafeteria / Edit information</p>
+        <h1>Edit Cafeteria</h1>
+        <p class="ow-sub">Make sure students know where and when to find you.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="of-card">
+        {% csrf_token %}
+        <h2>Cafeteria information</h2>
+        {% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
+
+        <div class="of-field">
+            <label class="of-label" for="name">Cafeteria name</label>
+            <input class="of-input" type="text" id="name" name="name" value="{{ form.name.value|default_if_none:'' }}" required maxlength="100" placeholder="e.g. Central Cafeteria">
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="department">Department</label>
+            <input class="of-input" type="text" id="department" name="department" value="{{ form.department.value|default_if_none:'' }}" required maxlength="100" placeholder="e.g. Computer Science">
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="location">Location</label>
+            <input class="of-input" type="text" id="location" name="location" value="{{ form.location.value|default_if_none:'' }}" required maxlength="150" placeholder="e.g. Student Centre, Main campus">
+        </div>
+        <div class="of-row">
+            <div class="of-field">
+                <label class="of-label" for="days">Days</label>
+                <select class="of-select" id="days" name="days">
+                    <option value="" {% if not form.days.value %}selected{% endif %}>Select days</option>
+                    {% for day in days_options %}
+                        <option value="{{ day }}" {% if form.days.value == day %}selected{% endif %}>{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="of-field">
+                <label class="of-label" for="timings">Opening hours</label>
+                <input class="of-input" type="text" id="timings" name="timings" value="{{ form.timings.value|default_if_none:'' }}" required maxlength="100" placeholder="e.g. 8:00 AM - 5:00 PM">
+            </div>
+        </div>
+        <div class="of-field">
+            <label class="of-label" for="description">Description (optional)</label>
+            <textarea class="of-textarea" id="description" name="description" maxlength="500" placeholder="A short description of your cafeteria.">{{ form.description.value|default_if_none:'' }}</textarea>
+        </div>
+
+        <div class="of-field">
+            <span class="of-label">Cafeteria image</span>
+            <div class="of-image">
+                {% cafe_image cafe as image_url %}
+                <img class="of-preview" id="image-preview" src="{{ image_url }}" alt="Current cafeteria image">
+                <input class="visually-hidden of-file-input" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"{% if not cafe.image %} required{% endif %}>
+                <label class="mr-btn of-file" for="image">Change Image</label>
+                <p class="of-hint" id="image-note">{% if cafe.image %}Current image &middot; {{ cafe.image.name }}. {% endif %}JPG, PNG or WebP, up to 2 MB. A cafeteria image is required.</p>
+            </div>
+        </div>
+
+        <div class="of-actions">
+            <button type="submit" class="mr-btn is-primary">Save Changes</button>
+            <a class="mr-btn" href="{% url 'owner_dashboard' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+(function () {
+    var input = document.getElementById('image'), note = document.getElementById('image-note'), prev = document.getElementById('image-preview');
+    if (!input) return;
+    input.addEventListener('change', function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        if (note) note.textContent = 'Selected \u00b7 ' + f.name;
+        if (prev) prev.src = URL.createObjectURL(f);
+    });
+})();
+</script>
+{% endblock %}
