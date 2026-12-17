@@ -1,11 +1,13 @@
 from io import StringIO
+from uuid import uuid4
 
 from django.core.management import call_command
 from django.test import TestCase
+from django.utils import timezone
 from django.urls import reverse
 
 from accounts.models import User
-from cafes.models import MenuItem, Review
+from cafes.models import MenuItem, Order, OrderItem, Review
 
 
 class StudentReviewTests(TestCase):
@@ -66,10 +68,26 @@ class StudentReviewTests(TestCase):
 
     def test_student_can_create_and_update_review(self):
         self.client.force_login(self.student)
+        item = MenuItem.objects.get(pk=2)
+        order = Order.objects.create(
+            student=self.student,
+            cafe=item.cafe,
+            status=Order.Status.PICKED_UP,
+            pickup_time=timezone.now(),
+            total=item.price,
+            token=uuid4(),
+        )
+        OrderItem.objects.create(
+            order=order,
+            item=item,
+            item_name=item.name,
+            unit_price=item.price,
+            quantity=1,
+        )
         path = reverse('student_review_add')
         cafe_path = reverse(
             'cafeteria_detail',
-            args=[MenuItem.objects.get(pk=2).cafe_id],
+            args=[item.cafe_id],
         )
 
         response = self.client.post(path, {

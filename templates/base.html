@@ -23,9 +23,11 @@
         <a href="{% url 'search' %}">Find meals</a>
         <a href="{% url 'search' %}?max_price=200">Under PKR 200</a>
         {% if request.user.is_authenticated %}
-            {% if request.user.role == 'owner' %}<a href="{% url 'owner_dashboard' %}">My cafeteria</a>{% endif %}
+            {% if request.user.role == 'owner' %}<a href="{% url 'owner_dashboard' %}">My cafeteria</a> <a href="{% url 'owner_orders' %}">Orders</a>{% endif %}
             {% if request.user.role == 'admin' %}<a href="{% url 'admin_dashboard' %}">Admin</a>{% endif %}
             {% if request.user.role == 'student' %}
+                <a href="{% url 'cart' %}">Cart ({{ cart_count }})</a>
+                <a href="{% url 'my_orders' %}">My orders</a>
                 <a class="who" href="{% url 'student_reviews' %}" title="My reviews">{{ request.user.name }} ({{ request.user.role }})</a>
             {% else %}
                 <span class="who">{{ request.user.name }} ({{ request.user.role }})</span>

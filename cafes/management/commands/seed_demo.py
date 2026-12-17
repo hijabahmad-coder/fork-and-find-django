@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
-from cafes.models import Cafeteria, MenuItem, Review
+from cafes.models import Cafeteria, MenuItem, Order, Review
 
 # (name, email, password, role, is_approved) -> user_id 1..7
 USERS = [
@@ -52,7 +52,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        for model in (Review, MenuItem, Cafeteria, User):
+        for model in (Order, Review, MenuItem, Cafeteria, User):
             model.objects.all().delete()
 
         for pk, (name, email, password, role, approved) in enumerate(USERS, 1):

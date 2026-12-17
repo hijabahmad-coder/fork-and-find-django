@@ -5,7 +5,14 @@ from django.views import View
 from accounts.mixins import RoleRequiredMixin
 
 from .forms_student import ReviewDeleteForm, ReviewInputForm
-from .models import MenuItem, Review
+from .models import MenuItem, Order, Review
+
+
+def can_review(user, item):
+    """Old review can be edited; a new one needs a picked-up order."""
+    return (Review.objects.filter(user=user, item=item).exists()
+            or Order.objects.filter(student=user, status=Order.Status.PICKED_UP,
+                                    lines__item=item).exists())
 
 
 class StudentView(RoleRequiredMixin):
@@ -54,6 +61,10 @@ class ReviewSave(StudentView, View):
             return redirect('home')
 
         item = form.cleaned_data['item']
+        if not can_review(request.user, item):
+            messages.error(request, 'You can review a meal after picking up an order.')
+            return redirect('item_detail', item_id=item.item_id)
+
         _, created = Review.objects.update_or_create(
             item=item,
             user=request.user,
