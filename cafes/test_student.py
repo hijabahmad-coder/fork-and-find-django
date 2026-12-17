@@ -1,0 +1,128 @@
+from io import StringIO
+
+from django.core.management import call_command
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import User
+from cafes.models import Review
+
+
+class StudentReviewTests(TestCase):
+    def setUp(self):
+        call_command('seed_demo', stdout=StringIO())
+        self.student = User.objects.get(pk=6)
+
+    def test_review_pages_require_student_role(self):
+        self.client.logout()
+        for name, args in (
+            ('student_reviews', ()),
+            ('student_review_form', (1,)),
+        ):
+            response = self.client.get(reverse(name, args=args))
+            self.assertRedirects(
+                response,
+                reverse('login'),
+                fetch_redirect_response=False,
+            )
+
+        self.client.force_login(User.objects.get(pk=2))
+        for name, args in (
+            ('student_reviews', ()),
+            ('student_review_form', (1,)),
+        ):
+            response = self.client.get(reverse(name, args=args))
+            self.assertEqual(response.status_code, 403)
+
+    def test_review_list_only_contains_current_students_reviews(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('student_reviews'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context['reviews'].values_list('review_id', flat=True)),
+            [5, 3, 1],
+        )
+        self.assertContains(response, 'Doodh Patti Chai')
+        self.assertNotContains(response, 'Proper chowmein')
+
+    def test_review_form_prefills_existing_review(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('student_review_form', args=[1]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['review'].rating, 5)
+        self.assertEqual(
+            response.context['form'].initial['comment'],
+            'Best biryani on campus, great portion.',
+        )
+
+    def test_student_can_create_and_update_review(self):
+        self.client.force_login(self.student)
+        path = reverse('student_review_add')
+
+        response = self.client.post(path, {
+            'item': '2',
+            'rating': '4',
+            'comment': 'Fresh and tasty.',
+        })
+        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertTrue(
+            Review.objects.filter(
+                item_id=2,
+                user=self.student,
+                rating=4,
+                comment='Fresh and tasty.',
+            ).exists(),
+        )
+
+        response = self.client.post(path, {
+            'item': '2',
+            'rating': '3',
+            'comment': 'Still good, but a little salty.',
+        })
+        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertEqual(
+            Review.objects.filter(item_id=2, user=self.student).count(),
+            1,
+        )
+        self.assertTrue(
+            Review.objects.filter(
+                item_id=2,
+                user=self.student,
+                rating=3,
+                comment='Still good, but a little salty.',
+            ).exists(),
+        )
+
+    def test_invalid_review_does_not_save(self):
+        self.client.force_login(self.student)
+        response = self.client.post(reverse('student_review_add'), {
+            'item': '2',
+            'rating': '6',
+            'comment': 'Out of range.',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Select a valid choice')
+        self.assertFalse(Review.objects.filter(item_id=2, user=self.student).exists())
+
+    def test_student_can_delete_only_their_own_review(self):
+        self.client.force_login(self.student)
+        own_review = Review.objects.get(item_id=1, user=self.student)
+        another_review = Review.objects.get(item_id=1, user_id=7)
+        path = reverse('student_review_delete')
+
+        response = self.client.post(path, {'review_id': another_review.review_id})
+        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertTrue(Review.objects.filter(pk=another_review.pk).exists())
+
+        response = self.client.post(path, {'review_id': own_review.review_id})
+        self.assertRedirects(response, reverse('student_reviews'))
+        self.assertFalse(Review.objects.filter(pk=own_review.pk).exists())
+
+    def test_review_save_and_delete_are_post_only(self):
+        self.client.force_login(self.student)
+        for name in ('student_review_add', 'student_review_delete'):
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 405)

@@ -25,6 +25,7 @@ class AdminDashboard(RoleRequiredMixin, View):
             'pending_owners': User.objects.filter(
                 role='owner',
                 is_approved=False,
+                rejection_reason='',
             ).count(),
             'cafes': Cafeteria.objects.count(),
             'items': MenuItem.objects.count(),
@@ -126,26 +127,39 @@ class AdminOwners(RoleRequiredMixin, View):
             .order_by('is_approved', 'name')
         )
         return render(request, 'admin_panel/owners.html', {
-            'owners': owners,
+            'owners': owners.exclude(
+                is_approved=False,
+                rejection_reason__gt='',
+            ),
+            'rejected_owners': owners.filter(
+                is_approved=False,
+                rejection_reason__gt='',
+            ),
         })
 
     def post(self, request):
         form = AdminOwnerActionForm(request.POST)
         if not form.is_valid():
-            messages.error(request, form.non_field_errors()[0])
+            messages.error(request, next(iter(form.errors.values()))[0])
         elif form.cleaned_data['action'] == 'approve':
-            User.objects.filter(
+            updated = User.objects.filter(
                 user_id=form.cleaned_data['user_id'],
                 role='owner',
-            ).update(is_approved=True)
-            messages.success(request, 'Owner approved.')
+            ).update(is_approved=True, rejection_reason='')
+            if updated:
+                messages.success(request, 'Owner approved.')
+            else:
+                messages.error(request, 'Owner account not found.')
         elif form.cleaned_data['action'] == 'reject':
-            User.objects.filter(
+            updated = User.objects.filter(
                 user_id=form.cleaned_data['user_id'],
                 role='owner',
                 is_approved=False,
-            ).delete()
-            messages.success(request, 'Owner request removed.')
+            ).update(rejection_reason=form.cleaned_data['reason'])
+            if updated:
+                messages.success(request, 'Owner request rejected.')
+            else:
+                messages.error(request, 'Only pending owner requests can be rejected.')
         else:
             messages.error(request, 'Invalid request.')
         return redirect('admin_owners')

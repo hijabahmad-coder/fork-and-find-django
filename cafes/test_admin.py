@@ -147,8 +147,57 @@ class AdminPageTests(AdminTestCase):
             'user_id': str(another_pending.user_id),
             'action': 'reject',
         }, follow=True)
-        self.assertContains(response, 'Owner request removed.')
-        self.assertFalse(User.objects.filter(pk=another_pending.pk).exists())
+        self.assertContains(response, 'Enter a rejection reason.')
+        another_pending.refresh_from_db()
+        self.assertEqual(another_pending.rejection_reason, '')
+
+        response = self.client.post(reverse('admin_owners'), {
+            'user_id': str(another_pending.user_id),
+            'action': 'reject',
+            'reason': 'Please provide proof of campus affiliation.',
+        }, follow=True)
+        self.assertContains(response, 'Owner request rejected.')
+        another_pending.refresh_from_db()
+        self.assertFalse(another_pending.is_approved)
+        self.assertEqual(
+            another_pending.rejection_reason,
+            'Please provide proof of campus affiliation.',
+        )
+
+        rejected_page = self.client.get(reverse('admin_owners'))
+        self.assertContains(rejected_page, 'Rejected owner requests')
+        self.assertContains(
+            rejected_page,
+            'Please provide proof of campus affiliation.',
+        )
+        self.assertIn(
+            another_pending,
+            rejected_page.context['rejected_owners'],
+        )
+        self.assertNotIn(another_pending, rejected_page.context['owners'])
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(dashboard.context['pending_owners'], 1)
+
+        self.client.post(reverse('logout'))
+        response = self.client.post(reverse('login'), {
+            'email': another_pending.email,
+            'password': 'Owner@1234',
+        })
+        self.assertContains(
+            response,
+            'Your owner account was rejected. Reason: Please provide proof of campus affiliation.',
+        )
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse('admin_owners'), {
+            'user_id': str(another_pending.user_id),
+            'action': 'approve',
+        }, follow=True)
+        self.assertContains(response, 'Owner approved.')
+        another_pending.refresh_from_db()
+        self.assertTrue(another_pending.is_approved)
+        self.assertEqual(another_pending.rejection_reason, '')
 
         response = self.client.post(reverse('admin_owners'), {
             'user_id': '5',
@@ -157,6 +206,7 @@ class AdminPageTests(AdminTestCase):
         self.assertContains(response, 'Owner approved.')
         pending = User.objects.get(pk=5)
         self.assertTrue(pending.is_approved)
+        self.assertEqual(pending.rejection_reason, '')
 
         self.client.post(reverse('logout'))
         response = self.client.post(reverse('login'), {
@@ -169,15 +219,17 @@ class AdminPageTests(AdminTestCase):
         response = self.client.post(reverse('admin_owners'), {
             'user_id': '5',
             'action': 'reject',
+            'reason': 'This approved account should not be rejected.',
         }, follow=True)
-        self.assertContains(response, 'Owner request removed.')
+        self.assertContains(response, 'Only pending owner requests can be rejected.')
         self.assertTrue(User.objects.filter(pk=5, is_approved=True).exists())
 
         response = self.client.post(reverse('admin_owners'), {
             'user_id': '2',
             'action': 'reject',
+            'reason': 'This approved account should not be rejected.',
         }, follow=True)
-        self.assertContains(response, 'Owner request removed.')
+        self.assertContains(response, 'Only pending owner requests can be rejected.')
         self.assertTrue(User.objects.filter(pk=2, role='owner').exists())
 
     def test_deleting_cafeteria_cascades_items_and_reviews(self):

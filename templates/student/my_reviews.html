@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load cafe_extras %}
+
+{% block title %}My reviews | Fork &amp; Find{% endblock %}
+
+{% block content %}
+<h1>My reviews</h1>
+{% if not reviews %}
+    <p class="empty-state">You have not reviewed any meals yet. <a href="{% url 'home' %}">Browse cafeterias</a>.</p>
+{% else %}
+    {% for review in reviews %}
+        <article class="review-card">
+            <h2><a href="{% url 'item_detail' review.item.item_id %}">{{ review.item.name }}</a></h2>
+            <p class="muted">{{ review.item.cafe.name }}</p>
+            <span class="stars" aria-label="{{ review.rating }} out of 5">{{ review.rating|stars }}</span>
+            {% if review.comment %}<p class="review-text">{{ review.comment }}</p>{% endif %}
+            <small class="review-date">{{ review.date|date:"j F Y" }}</small>
+            <p><a class="btn" href="{% url 'student_review_form' review.item.item_id %}">Edit review</a></p>
+            <form method="post" action="{% url 'student_review_delete' %}" onsubmit="return confirm('Delete this review?');">
+                {% csrf_token %}
+                <input type="hidden" name="review_id" value="{{ review.review_id }}">
+                <button type="submit" class="danger">Delete review</button>
+            </form>
+        </article>
+    {% endfor %}
+{% endif %}
+{% endblock %}

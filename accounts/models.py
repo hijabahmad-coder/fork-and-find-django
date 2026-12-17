@@ -21,6 +21,7 @@ class User(AbstractBaseUser):
     role = models.CharField(max_length=7, choices=ROLES,
                             default='student', db_default='student')
     is_approved = models.BooleanField(default=True, db_default=True)
+    rejection_reason = models.CharField(max_length=500, blank=True, default='')
     last_login = None  # schema.sql has no such column
 
     objects = UserManager()

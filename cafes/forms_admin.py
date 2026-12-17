@@ -78,6 +78,7 @@ class AdminCafeteriaAssignmentForm(forms.Form):
 class AdminOwnerActionForm(forms.Form):
     user_id = forms.CharField(required=False, strip=False)
     action = forms.CharField(required=False, strip=False)
+    reason = forms.CharField(required=False, strip=True, max_length=500)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -87,6 +88,9 @@ class AdminOwnerActionForm(forms.Form):
         if user_id is None or action not in ('approve', 'reject'):
             self.add_error(None, 'Invalid request.')
             return cleaned_data
+
+        if action == 'reject' and not cleaned_data.get('reason'):
+            self.add_error(None, 'Enter a rejection reason.')
 
         cleaned_data['user_id'] = user_id
         return cleaned_data
